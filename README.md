@@ -8,8 +8,6 @@ El **Digital Order Management System (DOMS)** es una plataforma robusta y escala
 
 Este proyecto trasciende la funcionalidad transaccional básica, implementando patrones avanzados de arquitectura como **Microservicios** y **CQRS (Command Query Responsibility Segregation)**. Su objetivo es garantizar la máxima disponibilidad (*High Availability*) y la baja latencia P99 incluso bajo picos extremos de tráfico o fallos parciales en componentes específicos del ecosistema.
 
-> 💡 **Concepto Clave:** En lugar de un monolito, DOMS opera como un sistema distribuido donde cada dominio (Catálogo, Pedidos, Pagos, Inventario) es un servicio independiente que se comunica vía mensajería asíncrona y APIs RESTful bien definidas.
-
 ## ✨ Características y Funcionalidades
 
 *   **Gestión Transaccional de Alto Volumen:** Procesamiento fiable de pedidos desde la adición al carrito hasta el pago final.
