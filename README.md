@@ -1,60 +1,78 @@
-# 🛍️ Digital Order Management System (DOMS)
+# 🍽️ Digital Order
+
+Sistema de gestión de pedidos para restaurantes, desarrollado en **Python** con interfaz gráfica de escritorio (**PyQt5**) y persistencia en **MySQL**.
+
+Permite digitalizar el flujo completo de atención en un restaurante: selección de mesa, toma de pedido desde un menú visual, envío a cocina y seguimiento del estado de cada pedido, con roles diferenciados para Administrador, Mozo y Cocinero.
 
 ---
 
-## 🚀 Descripción General del Proyecto
+## 📋 Descripción general
 
-El **Digital Order Management System (DOMS)** es una plataforma robusta y escalable, diseñada para centralizar el ciclo de vida completo del procesamiento de pedidos digitales en entornos B2C/B2B de alto volumen.
+Digital Order centraliza la operación diaria de un restaurante en una única aplicación de escritorio. Cada rol del local (administración, salón y cocina) tiene su propia pantalla y permisos, lo que evita errores de comunicación entre mesas y cocina y agiliza la gestión del menú y el stock de ingredientes.
 
-Este proyecto trasciende la funcionalidad transaccional básica, implementando patrones avanzados de arquitectura como **Microservicios** y **CQRS (Command Query Responsibility Segregation)**. Su objetivo es garantizar la máxima disponibilidad (*High Availability*) y la baja latencia P99 incluso bajo picos extremos de tráfico o fallos parciales en componentes específicos del ecosistema.
+## ✨ Funcionalidades principales
 
-## ✨ Características y Funcionalidades
+- **Mapa de mesas** — vista de las mesas disponibles y ocupadas, con bloqueo automático de la mesa mientras tiene un pedido activo.
+- **Menú interactivo** — listado de platos con imagen, descripción y precio; los platos sin stock de ingredientes suficiente se muestran deshabilitados.
+- **Carrito de pedido** — agregar, aumentar, reducir o eliminar platos antes de confirmar, con cálculo del total en tiempo real.
+- **Gestión de pedidos en cocina** — visualización de pedidos agrupados por mesa, asignación de cocinero y actualización del estado del pedido.
+- **Panel de administración**:
+  - Alta, modificación y eliminación de administradores, mozos y cocineros.
+  - Edición del menú (nombre, descripción, precio, ingredientes, imagen).
+  - Edición de ingredientes y control de stock.
+  - Historial de pedidos.
+- **Autenticación por rol** — inicio de sesión independiente para Administrador, Mozo y Cocinero, con opción de mostrar/ocultar contraseña.
 
-*   **Gestión Transaccional de Alto Volumen:** Procesamiento fiable de pedidos desde la adición al carrito hasta el pago final.
-*   **Arquitectura Orientada a Eventos (EDA):** Utilizamos colas de mensajes (`Message Queues`) para desacoplar servicios, asegurando que fallos en un servicio no detengan el proceso completo de pedido.
-*   **Optimización del Inventario:** Implementación de lógica *event-sourcing* para garantizar la integridad y trazabilidad exacta del stock disponible en tiempo real.
-*   **Seguridad Avanzada (AuthN/AuthZ):** Integración nativa con tokens JWT y roles basados en permisos para proteger los endpoints críticos.
-*   **Consulta Eficiente:** Capa de Query Service separada que optimiza las consultas de lectura, desacoplando la base de datos transaccional del alto volumen de *reads*.
+## 🛠️ Stack tecnológico
 
-## ⚙️ Arquitectura Técnica (El Blueprint)
+| Componente            | Tecnología               |
+|------------------------|---------------------------|
+| Lenguaje               | Python                    |
+| Interfaz gráfica       | PyQt5                     |
+| Base de datos          | MySQL (vía `PyMySQL`)     |
 
-Hemos adoptado un patrón **Microservicios (MSA)** orquestados con **Kubernetes** para garantizar el despliegue continuo y el autoescalamiento horizontal.
+## 📁 Estructura del proyecto
 
-### Diagrama Conceptual:
-*(Aquí deberías añadir un diagrama de arquitectura real, idealmente en Mermaid o Draw.io)*
+```
+DigitalOrder/
+├── UIDigitalOrder.py    # Interfaz gráfica y navegación entre pantallas (PyQt5)
+├── Administrador.py     # Lógica y acceso a datos de administradores
+├── Cocinero.py          # Lógica y acceso a datos de cocineros
+├── Mozo.py              # Lógica y acceso a datos de mozos
+├── Pedido.py            # Lógica de carrito, pedidos y mesas
+├── Plato.py             # Lógica del menú y disponibilidad de platos
+├── Ingredientes.py      # Lógica de stock de ingredientes
+└── Iconos/               # Recursos gráficos de la interfaz
+```
 
-1.  **Client Gateway / API Gateway:** Punto único de entrada (ej. NGINX/Kong) que maneja la autenticación, limitación de tasa (*rate limiting*) y dirige las peticiones al servicio apropiado.
-2.  **Servicios Core:** Cada dominio es un servicio autónomo:
-    *   `OrderService`: Maneja el flujo principal del pedido (comandos).
-    *   `CatalogService`: Catálogo de productos (Lectura).
-    *   `InventoryService`: Gestión y reserva de stock (Alta criticidad transaccional).
-    *   `PaymentService`: Integración con pasarelas de pago.
-3.  **Comunicación Asíncrona:** Utilizamos **RabbitMQ/Kafka**. Cuando el `OrderService` recibe un pedido, emite un evento (`ORDER_CREATED`). El `InventoryService`, `NotificationService` y `BillingService` consumen este evento para actuar de forma paralela y desacoplada.
+## 🚀 Instalación y ejecución
 
-## 💻 Stack Tecnológico (Tech Stack)
+### Prerrequisitos
 
-| Componente | Tecnología Principal | Propósito |
-| :--- | :--- | :--- |
-| **Backend Core** | Go / Python (Go es ideal para rendimiento) | Lógica de negocio crítica, alto concurrencia. |
-| **Base de Datos Transaccional** | PostgreSQL | Almacenamiento ACID-compliant (datos maestros). |
-| **Event Stream/Message Bus** | Apache Kafka / RabbitMQ | Comunicación asíncrona y desacoplamiento entre servicios. |
-| **Cache & Estado Temporal** | Redis | Gestión de sesiones, cuellos de botella, e *rate limiting*. |
-| **Orquestación (Deployment)** | Docker + Kubernetes (K8s) | Contenerización, despliegue, autoescalamiento. |
-| **Comunicación API** | RESTful APIs / GraphQL | Interfaz programática con el cliente. |
+- Python 3.x
+- Servidor MySQL accesible
+- Dependencias: `PyQt5`, `pymysql`
 
-## 🚀 Guía de Instalación y Ejecución
+### Pasos
 
-Este proyecto requiere un entorno de desarrollo completo para microservicios distribuidos (Docker Compose es altamente recomendado).
-
-### 📦 Prerrequisitos
-Asegúrate de tener instalados:
-1.  [Docker Engine](https://www.docker.com/get-started/)
-2.  [Docker Compose](https://github.com/docker/compose)
-3.  Clave de entorno (Ej. `API_KEY` para servicios externos).
-
-### 🛠️ Instalación Paso a Paso
-
-1. **Clone el repositorio:**
+1. Cloná el repositorio:
    ```bash
    git clone https://github.com/JanaV8/DigitalOrder.git
    cd DigitalOrder
+   ```
+
+2. Instalá las dependencias:
+   ```bash
+   pip install pyqt5 pymysql
+   ```
+
+3. Configurá la conexión a la base de datos en los módulos correspondientes (host, usuario, contraseña y nombre de la base de datos de MySQL).
+
+4. Ejecutá la aplicación:
+   ```bash
+   python UIDigitalOrder.py
+   ```
+
+## 📌 Estado del proyecto
+
+Proyecto desarrollado como trabajo académico (tesis), centrado en la digitalización del proceso de toma de pedidos en restaurantes mediante una aplicación de escritorio con roles diferenciados.
